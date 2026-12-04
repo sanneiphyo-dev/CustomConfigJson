@@ -1,16 +1,29 @@
-CustomSetting ကို ဘယ်အချိန်မှာ သုံးသင့်လဲဆိုတော့ Code ကို ပြန်ပြင်ပြီး Deploy ထပ်လုပ်စရာမလိုဘဲ တန်ဖိုးတွေကို အလွယ်တကူ ပြောင်းချင်တဲ့အခါ သုံးတာ အကောင်းဆုံးပါ။
+**CustomSetting (Options Pattern) in ASP.NET Core**
+appsettings.json ထဲက setting တွေကို C# class တစ်ခုနဲ့ ချိတ်ပြီး Strongly-typed အဖြစ် သန့်သန့်ရှင်းရှင်း ခေါ်သုံးတဲ့ ပုံစံပါ။
 
-လက်တွေ့ Project တွေမှာဆိုရင် ဒီလိုနေရာတွေအတွက် အဓိက သုံးလေ့ရှိပါတယ်-
+**ဘာလို့ သုံးသင့်တာလဲ?**
+စာလုံးပေါင်းမှားမှာ မပူရဘူး (Type-Safety): _config["Jwt:SecretKey"] လို string နဲ့ လိုက်ခေါ်စရာမလိုဘဲ _settings.SecretKey လို property နဲ့ တိုက်ရိုက်ခေါ်နိုင်လို့ Code ရေးနေရင်းနဲ့တင် (Compile-time မှာ) အမှားကို တန်းသိနိုင်တယ်။
 
-Dev / UAT / Live အလိုက် မတူတဲ့အရာတွေ: Environment တစ်ခုနဲ့တစ်ခု မတူတဲ့ Base URL တွေ၊ File သိမ်းမယ့် Path တွေ၊ Email ပို့တဲ့ SMTP server တွေကို Config ထဲမှာပဲ ခွဲထားလိုက်တာ ပိုအဆင်ပြေပါတယ်။
+**Code ပြန်ပြင်၊ Rebuild လုပ်စရာမလိုဘူး**: Dev, UAT, Production အလိုက် မတူတဲ့ API URL တွေ၊ Timeout တွေ၊ Feature Flag တွေကို appsettings.json ထဲမှာပဲ အလွယ်တကူ ဝင်ပြောင်းလိုက်ရုံပဲ။
 
-အပြင် API တွေနဲ့ ချိတ်ဆက်တဲ့အခါ: Payment Gateway, SMS Service ဒါမှမဟုတ် Firebase လို Third-party တွေရဲ့ Endpoint URL တွေ၊ Client ID တွေနဲ့ Timeout အချိန်တွေကို ထည့်သိမ်းထားလေ့ရှိပါတယ်။
+**DI နဲ့ Unit Test ရေးရတာ ပိုလွယ်တယ်**: လိုအပ်တဲ့ Service ထဲကို IOptions<CustomSetting> နဲ့ တိုက်ရိုက် Inject လုပ်သုံးနိုင်သလို Unit Test မှာလည်း Config အတု (Mock) လုပ်ပြီး စမ်းရတာ အဆင်ပြေတယ်။
 
-Security နဲ့ JWT အပိုင်း: Token သက်တမ်း ဘယ်လောက်ထားမလဲ၊ Secret Key နဲ့ Issuer တွေက ဘာလဲဆိုတာမျိုးတွေပါ။
+**App စတက်ချိန်မှာတင် Config စစ်နိုင်တယ် (Validation)**: မဖြစ်မနေပါရမယ့် Setting တစ်ခုခု ကျန်နေရင် Runtime ကျမှ Error တက်တာမျိုး မဖြစ်အောင် ValidateOnStart နဲ့ App စ run ချိန်မှာတင် ကြိုစစ်ထားလို့ရတယ်။
 
-App ထဲက စည်းကမ်းချက် (Rules) တွေ: OTP ကို ၃ မိနစ်ပဲ သက်တမ်းပေးမယ်၊ Login မှားရင် ၅ ကြိမ်ပဲ ခွင့်ပြုမယ်၊ တစ်မျက်နှာမှာ Data ဘယ်နှခုပြမယ် စတဲ့ နောက်ပိုင်း အပြောင်းအလဲရှိနိုင်တဲ့ ကိန်းဂဏန်းတွေအတွက် သုံးပါတယ်။
+**ဘယ်အချိန်မှာ သုံးသင့်လဲ?****
+Code ကို ပြန်ပြင်ပြီး Deploy ထပ်လုပ်စရာမလိုဘဲ တန်ဖိုးတွေကို အလွယ်တကူ ပြောင်းချင်တဲ့အခါ သုံးပါတယ်။
 
-Feature အဖွင့်/အပိတ် (Feature Flags): Feature အသစ်တစ်ခုကို လိုအပ်ရင် ဖွင့်မယ်၊ ပြဿနာတက်ရင် ချက်ချင်းပြန်ပိတ်မယ် (true/false) ဆိုတဲ့အခါမျိုးမှာလည်း အသုံးဝင်ပါတယ်။
+**Environment အလိုက် မတူတဲ့အရာတွေ**: Dev / UAT / Live အလိုက် ပြောင်းတဲ့ Base URL တွေ၊ File Upload Path တွေ၊ SMTP (Email) Server တွေ။
 
-ဘယ်အချိန်မှာ မသုံးသင့်ဘူးလဲ?
-တစ်သက်လုံး မပြောင်းတော့မယ့် ပုံသေတန်ဖိုးတွေဆိုရင် Code ထဲမှာ const နဲ့ပဲ ရေးလိုက်တာ ပိုရှင်းပါတယ်။ နောက်တစ်ခုက Admin ဘက်ကနေ UI နဲ့ ခဏခဏ ဝင်ပြင်နေရမယ့် Setting မျိုးတွေဆိုရင်တော့ CustomSetting ထဲ မထည့်ဘဲ Database table ထဲမှာ သိမ်းတာကမှ ပိုသင့်တော်ပါလိမ့်မယ်။
+**Third-Party API & Keys ေတွ**: Payment Gateway, SMS Service, Firebase စတာတွေရဲ့ Endpoint URL, Client ID နဲ့ Timeout အချိန်တွေ။
+
+JWT & Security Settings: Token Expire Time, Secret Key, Issuer နဲ့ Audience တန်ဖိုးတွေ။
+
+App Rules & Limits: OTP သက်တမ်း (ဥပမာ- 3 minutes)၊ Max Login Retry Count (ဥပမာ- 5 ကြိမ်)၊ Page Size Limit စတဲ့ နောက်ပိုင်း ပြောင်းလဲနိုင်တဲ့ ကိန်းဂဏန်းတွေ။
+
+Feature Flags: Feature တစ်ခုကို လိုအပ်သလို ဖွင့်/ပိတ် (true/false) လုပ်ချင်တဲ့အခါ။
+
+**ဘယ်အချိန်မှာ မသုံးသင့်ဘူးလဲ?**
+ဘယ်တော့မှ မပြောင်းတော့မယ့် ပုံသေတန်ဖိုးတွေ: Code ထဲမှာ const နဲ့ပဲ ရေးထားတာ ပိုရှင်းပါတယ်။
+
+Admin UI ကနေ ခဏခဏ ဝင်ပြင်ရမယ့် Dynamic Settings တွေ: Config file ထဲ မထည့်ဘဲ Database table ထဲမှာ သိမ်းတာ ပိုသင့်တော်ပါတယ်။
